@@ -150,7 +150,7 @@
 		font: menu !important;
 
 		moz-input-color {
-			--moz-input-color-swatch-size: 16px !important;
+			--input-color-swatch-size: 16px !important;
 		}
 	}
 

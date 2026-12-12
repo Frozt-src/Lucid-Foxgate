@@ -17,6 +17,12 @@ It must work together with “Startpage_for_transparent_toolbox.css” in "userC
 /* Lightweight Apple-inspired glass and tab motion. */
 @import "neptune/optionals/liquid_glass.css";
 
+/* Vertical cards: selected card in front, full list on hover or keyboard focus. */
+@import "neptune/optionals/vertical_tab_cards.css";
+
+/* Embedded Extensions prototype styles; inactive without its test controller. */
+@import "neptune/optionals/extensions_rail.css";
+
 /* Keep the macOS-style window controls clear of the navigation row on Windows. */
 @media (-moz-platform: windows) {
 	:root:not([inFullscreen]) #navigator-toolbox #nav-bar {
@@ -25,9 +31,25 @@ It must work together with “Startpage_for_transparent_toolbox.css” in "userC
 	}
 }
 
-/* Add a subtle Safari-like gap between the address bar and horizontal tabs. */
+/* Tighter Safari-like spacing: 8px visible gap above horizontal tabs. */
 @media not -moz-pref("sidebar.verticalTabs") {
+	#navigator-toolbox #nav-bar {
+		padding-block-end: 6px !important;
+	}
+
 	#navigator-toolbox #TabsToolbar {
-		margin-block-start: 2px !important;
+		margin-block-start: 0 !important;
+	}
+}
+
+/* An empty always-visible bookmarks toolbar must not create a blank row.
+ * Keep the native placeholder available while customizing or adding widgets. */
+@media not -moz-pref("sidebar.verticalTabs") {
+	:root:not([customizing]):has(#PersonalToolbar > #personal-toolbar-empty):not(:has(#PersonalToolbar > :not(toolbartabstop, #personal-toolbar-empty))) {
+		--opt-theme-bookmarksbar-height: 0px;
+
+		#navigator-toolbox #PersonalToolbar {
+			display: none !important;
+		}
 	}
 }

@@ -1,0 +1,123 @@
+/* Embedded Extensions prototype. Inactive without the window-scoped controller. */
+:root[lucid-extensions-ready] #nav-bar { position: relative !important; }
+#lucid-extensions-nest {
+	position: absolute !important;
+	z-index: 10 !important;
+	box-sizing: border-box !important;
+	padding-inline-start: 32px !important;
+	/* The same glass surface as the toolbar pills, over a frame-colored
+	 * underlay so controls beneath the expanded strip cannot bleed through. */
+	background:
+		linear-gradient(var(--opt-tahoe-theme-toolbar-item-background, var(--nept-glass-field)), var(--opt-tahoe-theme-toolbar-item-background, var(--nept-glass-field))),
+		var(--nept-toolbar-background, var(--toolbar-bgcolor, Canvas)) !important;
+	color: inherit !important;
+	border: 0 !important;
+	border-radius: var(--border-radius-circle) !important;
+	box-shadow: var(--opt-tahoe-theme-toolbar-item-shadow, none) !important;
+	clip-path: inset(0 0 0 calc(100% - 32px) round var(--border-radius-circle));
+	transition: clip-path 160ms ease-out;
+	&[hidden] { display: none !important; }
+	#unified-extensions-view {
+		display: flex !important;
+		visibility: visible !important;
+		width: 100% !important;
+		min-width: 0 !important;
+		max-width: none !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		background: transparent !important;
+	}
+	.panel-header, toolbarseparator, #unified-extensions-manage-extensions,
+	.unified-extensions-item-contents, .unified-extensions-item-menu-button { display: none !important; }
+	#unified-extensions-messages-container:not(:has(*)) { display: none !important; }
+	.panel-subview-body {
+		display: flex !important;
+		flex-direction: row !important;
+		padding: 0 !important;
+		margin: 0 !important;
+		min-width: 0 !important;
+		overflow-x: auto !important;
+		overflow-y: hidden !important;
+		scrollbar-width: none;
+	}
+	#unified-extensions-area, #overflowed-extensions-list, .unified-extensions-list {
+		display: flex !important;
+		flex-direction: row !important;
+		flex: 0 0 auto !important;
+		padding: 0 !important;
+		margin: 0 !important;
+	}
+	.unified-extensions-item, .unified-extensions-item-row-wrapper {
+		flex: 0 0 auto !important;
+		min-width: 0 !important;
+		margin: 0 !important;
+		padding: 0 !important;
+	}
+	.unified-extensions-item-row-wrapper { position: relative !important; }
+	.unified-extensions-item-action-button {
+		box-sizing: border-box !important;
+		flex: 0 0 32px !important;
+		width: 32px !important;
+		min-width: 32px !important;
+		height: 32px !important;
+		min-height: 32px !important;
+		margin: 0 !important;
+		padding: 6px !important;
+		border-radius: var(--border-radius-circle) !important;
+		color: inherit !important;
+		background-color: transparent !important;
+		&:hover:not([disabled]) { background-color: var(--opt-tahoe-theme-toolbar-item-hover-background, var(--nept-glass-field-hover)) !important; }
+		&:active:not([disabled]) { background-color: var(--opt-tahoe-theme-toolbar-item-focused-background, var(--nept-glass-field-focus)) !important; }
+		&:focus-visible { outline: var(--default-focusring) !important; outline-offset: -2px !important; }
+	}
+	.unified-extensions-item-icon, .toolbarbutton-badge-stack { margin: 0 !important; padding: 0 !important; }
+	/* Firefox anchors browser-action popups to the badge stack. Give that
+	 * native anchor the full control bounds while keeping the same 20px glyph. */
+	.unified-extensions-item-action-button:has(> .toolbarbutton-badge-stack) { padding: 0 !important; }
+	.unified-extensions-item-action-button > .toolbarbutton-badge-stack {
+		box-sizing: border-box !important;
+		width: 32px !important;
+		height: 32px !important;
+		padding: 6px !important;
+	}
+	.unified-extensions-item-icon, .toolbarbutton-icon { width: 20px !important; height: 20px !important; }
+	.unified-extensions-item:is(:focus-within, :has(.unified-extensions-item-action-button[disabled])) .unified-extensions-item-menu-button {
+		display: flex !important;
+		position: absolute !important;
+		inset: 0 !important;
+		width: 32px !important;
+		height: 32px !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		pointer-events: none;
+		> .toolbarbutton-icon { visibility: hidden !important; }
+		&:focus-visible { outline: var(--default-focusring) !important; outline-offset: -2px !important; }
+	}
+	.unified-extensions-item:has(.unified-extensions-item-action-button[disabled]) .unified-extensions-item-menu-button { pointer-events: auto; }
+}
+:root[lucid-extensions-ready] #unified-extensions-button {
+	position: relative !important;
+	z-index: 11 !important;
+	transition: transform 160ms ease-out !important;
+}
+:root[lucid-extensions-open] {
+	#lucid-extensions-nest { clip-path: inset(0 round var(--border-radius-circle)); }
+	#unified-extensions-button {
+		transform: translateX(calc(-1 * var(--lucid-nest-shift))) !important;
+		list-style-image: url('../assets/icons/forward.svg') !important;
+		background: transparent !important;
+		border-radius: var(--border-radius-circle) 0 0 var(--border-radius-circle) !important;
+		box-shadow: none !important;
+		> .toolbarbutton-icon { clip-path: none !important; background: transparent !important; }
+		&:hover { background-color: var(--opt-tahoe-theme-toolbar-item-hover-background, var(--nept-glass-field-hover)) !important; }
+	}
+}
+:root:-moz-window-inactive #lucid-extensions-nest {
+	background:
+		linear-gradient(var(--opt-tahoe-theme-toolbar-item-inactive-background, var(--nept-glass-field)), var(--opt-tahoe-theme-toolbar-item-inactive-background, var(--nept-glass-field))),
+		var(--nept-toolbar-background, var(--toolbar-bgcolor, Canvas)) !important;
+	box-shadow: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+	#lucid-extensions-nest, :root[lucid-extensions-ready] #unified-extensions-button { transition: none !important; }
+}

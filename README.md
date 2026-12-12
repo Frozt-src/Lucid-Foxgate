@@ -33,10 +33,16 @@ The active optional modules are declared near the top of `chrome/userChrome.css`
 - Lucid Foxgate ships with macOS-style traffic-light controls enabled. To use native Windows controls, comment out `macos_controls.css` and enable `windows_native_controls.css` instead.
 - `macos_tahoe_theme_toolbar.css` provides the compact floating toolbar treatment.
 - `liquid_glass.css` provides the restrained tab and address-field glass states.
+- [Vertical tab cards](chrome/neptune/optionals/vertical_tab_cards.css) show the selected tab at the front of a compact stack. Hover or use keyboard focus to reveal the list. Groups and split views use the native flat layout. Comment out its import in `chrome/userChrome.css` to disable it.
+- [Extensions rail](chrome/neptune/optionals/extensions_rail.css) styles the optional toolbar strip. A standard CSS installation uses Firefox’s usual Extensions menu. The strip requires its [controller](chrome/neptune/optionals/extensions_nest.uc.js) to be loaded separately.
 - The transparent New Tab toolbox requires both `Toolbox_transparent_startpage.css` in `userChrome.css` and `Startpage_for_transparent_toolbox.css` in `userContent.css`.
 - New Tab and Private Browsing wallpapers can be changed in `chrome/userContent.css`.
 
 ## Changelog
+
+### Firefox 162.0 — 2026-12-11
+
+- Aligned the glass address field and its suggestions at normal and compact density and in narrow windows. All three layouts measured zero gap and zero side offset in Firefox 162.0. The horizontal tabs keep their 8 px spacing below the address bar.
 
 ### Lucid Foxgate 1.3b - 2026-08-30
 

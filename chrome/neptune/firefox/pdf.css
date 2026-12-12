@@ -43,7 +43,8 @@
 
 	.toolbarButton:not(.labeled),
 	.dropdownToolbarButton,
-	.dialogButton {
+	/* pdf.js in Firefox 156 replaced .dialogButton with primary/secondary buttons. */
+	:is(#passwordCancel, #passwordSubmit, #documentPropertiesClose) {
 		border-radius: var(--border-radius-xlarge) !important;
 	}
 

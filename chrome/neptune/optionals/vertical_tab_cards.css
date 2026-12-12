@@ -1,0 +1,250 @@
+/* Lucid vertical cards: native tabs, compact depth at rest, a full list on entry.
+ * Groups and split views retain their native layout. No JavaScript loader.
+ */
+@supports (transition-timing-function: var(--nept-glass-ease)) {
+	@media (prefers-reduced-motion: no-preference) and (not (forced-colors)) {
+		:root:not([customizing]) #vertical-tabs #tabbrowser-tabs[orient="vertical"][expanded]:not(:has(#tabbrowser-arrowscrollbox > :is(tab-group, tab-split-view-wrapper))) {
+			/* Match Firefox's normal-density 32px surface, plus Lucid row padding. */
+			--nept-card-face-height: 32px;
+			--nept-card-height: calc(var(--nept-card-face-height) + 2 * var(--space-xsmall));
+			--nept-card-step: max(24px, calc(var(--nept-card-face-height) - 8px));
+			--nept-card-duration: 280ms;
+			--nept-card-surface: #20262d;
+			--nept-card-surface-hover: #29323d;
+			--nept-card-surface-selected: #323e4b;
+			--nept-card-on-surface: #e9eef4;
+			--nept-card-radius: 4px;
+			--nept-card-icon-foreground: var(--nept-card-on-surface);
+			--nept-card-logo-size: calc(var(--nept-card-height) - 2 * var(--space-xsmall));
+			--nept-card-favicon-size: calc(var(--nept-card-logo-size) + 12px);
+			--nept-card-layer-count: 3;
+
+			:root[uidensity="compact"] & { --nept-card-face-height: 28px; }
+			:root[uidensity="touch"] & { --nept-card-face-height: 41px; }
+
+			&:not(:has(#tabbrowser-arrowscrollbox > .tabbrowser-tab:nth-child(4 of .tabbrowser-tab:not([hidden])))) {
+				--nept-card-layer-count: 2;
+			}
+
+			&:not(:has(#tabbrowser-arrowscrollbox > .tabbrowser-tab:nth-child(3 of .tabbrowser-tab:not([hidden])))) {
+				--nept-card-layer-count: 1;
+			}
+
+			#tabbrowser-arrowscrollbox > .tabbrowser-tab:not([pinned], [hidden]) {
+				--nept-card-depth: 3;
+				--nept-card-front-offset: calc((var(--nept-card-layer-count) - min(var(--nept-card-layer-count), var(--nept-card-depth))) * var(--nept-card-step));
+				box-sizing: border-box;
+				height: var(--nept-card-height) !important;
+				min-height: var(--nept-card-height) !important;
+				max-height: var(--nept-card-height) !important;
+				margin-block-end: var(--space-small) !important;
+				position: relative;
+				z-index: 1;
+				transition: margin-block-end var(--nept-card-duration) var(--nept-glass-ease) !important;
+
+				&:nth-child(1 of .tabbrowser-tab:not([hidden])) { --nept-card-depth: 0; }
+				&:nth-child(2 of .tabbrowser-tab:not([hidden])) { --nept-card-depth: 1; }
+				&:nth-child(3 of .tabbrowser-tab:not([hidden])) { --nept-card-depth: 2; }
+
+				> .tab-stack {
+					border-radius: var(--nept-card-radius) !important;
+					/* Keep the transformed front card outside its compact row. */
+					overflow: visible !important;
+					transform-origin: center top;
+					transition: transform var(--nept-card-duration) var(--nept-glass-ease), opacity 160ms ease-out;
+				}
+
+				> .tab-stack > :is(.tab-background, .tab-content) {
+					border-radius: var(--nept-card-radius) !important;
+				}
+
+				> .tab-stack > .tab-content {
+					box-sizing: border-box;
+					/* Crop the oversized favicon at the card's own rounded edges. */
+					overflow: hidden !important;
+					padding-block: 0 !important;
+					padding-inline: 0 8px !important;
+					gap: 8px;
+					align-items: center;
+				}
+
+				/* Transparent native icon slot; the logo bleeds into the card edges. */
+				> .tab-stack > .tab-content > .tab-icon-stack {
+					box-sizing: border-box;
+					display: grid !important;
+					grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+					place-items: center;
+					flex: 0 0 var(--nept-card-logo-size) !important;
+					width: var(--nept-card-logo-size) !important;
+					height: var(--nept-card-logo-size) !important;
+					margin: 0 !important;
+					padding: 0 !important;
+					border-radius: 0 !important;
+					background: none !important;
+					color: var(--nept-card-icon-foreground);
+					position: relative;
+					z-index: 1;
+					transform: none;
+					box-shadow: none;
+					overflow: visible !important;
+
+					> :is(.tab-icon-image, .tab-throbber, .tab-icon-pending) {
+						grid-area: 1 / 1;
+						place-self: center;
+						width: 16px !important;
+						height: 16px !important;
+						margin: 0 !important;
+						fill: var(--nept-card-icon-foreground) !important;
+					}
+
+					> .tab-icon-image {
+						width: var(--nept-card-favicon-size) !important;
+						height: var(--nept-card-favicon-size) !important;
+						max-width: none !important;
+						max-height: none !important;
+					}
+				}
+
+				> .tab-stack > .tab-content > .tab-label-container {
+					flex: 1 1 0 !important;
+					min-width: 0 !important;
+					padding-inline: 0 20px !important;
+					margin: 0 !important;
+					justify-content: center;
+
+					> .tab-text {
+						font-family: Roboto, system-ui, sans-serif !important;
+						font-size: 14px !important;
+						font-weight: 600 !important;
+						line-height: 20px !important;
+						text-align: center;
+						white-space: nowrap;
+						overflow: hidden;
+						text-overflow: ellipsis;
+					}
+				}
+
+				/* Leave the favicon visible on hover; put native close at the far end. */
+				> .tab-stack > .tab-content > .tab-close-button {
+					order: 2 !important;
+					position: absolute;
+					inset-inline: auto 8px !important;
+					inset-block-start: 50%;
+					transform: translateY(-50%);
+					margin: 0 !important;
+				}
+
+				/* Keep native audio and close controls in distinct trailing slots. */
+				> .tab-stack > .tab-content > .tab-audio-button {
+					--button-size-icon-small: 24px;
+					--button-min-height-small: 24px;
+					position: absolute !important;
+					inset-inline-end: 32px !important;
+					inset-block-start: 50%;
+					transform: translateY(-50%);
+					width: 24px !important;
+					min-width: 24px !important;
+					height: 24px !important;
+					margin: 0 !important;
+				}
+
+				&:is([soundplaying], [muted], [activemedia-blocked]) > .tab-stack > .tab-content > .tab-label-container {
+					padding-inline-end: 52px !important;
+				}
+
+				/* Paint the complete moving card, not the inset native background.
+				 * Otherwise the selected tab's old glass layer can remain visible. */
+				&:not([usercontextid], [multiselected], [dragtarget], :has(.tab-background[dragover-groupTarget])) {
+					> .tab-stack {
+						background-color: var(--nept-card-surface) !important;
+						box-shadow: 0 1px 3px #0000003d, 0 3px 8px #00000024 !important;
+					}
+
+					&:hover > .tab-stack {
+						background-color: var(--nept-card-surface-hover) !important;
+					}
+
+					&:is([selected], [visuallyselected]) > .tab-stack {
+						background-color: var(--nept-card-surface-selected) !important;
+					}
+
+					> .tab-stack > .tab-background:not([multiselected]) {
+						background: none !important;
+						box-shadow: none !important;
+						backdrop-filter: none !important;
+						animation: none !important;
+						transform: none !important;
+					}
+
+					&:not(:has(.tab-background[dragover-groupTarget])) > .tab-stack > .tab-content {
+						color: var(--nept-card-on-surface) !important;
+					}
+				}
+
+				&:is([selected], [visuallyselected]) {
+					z-index: 10;
+				}
+			}
+
+			/* Firefox supplies its own inline indentation for drag-to-group. */
+			&:not([movingtab]) #tabbrowser-arrowscrollbox > .tabbrowser-tab:not([pinned], [hidden]) {
+				margin-inline: var(--space-small) !important;
+				/* The front card extends beyond its original compact row. */
+				overflow: visible !important;
+			}
+
+			/* Margin animation changes real layout, so the expanded list scrolls
+			 * normally and contracts back to a bounded deck of any tab count. */
+			&:has(#tabbrowser-arrowscrollbox > .tabbrowser-tab:nth-child(2 of .tabbrowser-tab:not([hidden]))):not([movingtab], :focus-within, :has(.tabbrowser-tab[multiselected])):not(#vertical-tabs:hover *) {
+				#tabbrowser-arrowscrollbox > .tabbrowser-tab:not([pinned], [hidden]) {
+					margin-block-end: calc(-1 * var(--nept-card-height)) !important;
+					z-index: calc(1 + var(--nept-card-depth));
+
+					/* Count backing cards without counting the selected front card. */
+					&:nth-child(1 of .tabbrowser-tab:not([hidden], [selected], [visuallyselected])) { --nept-card-depth: 0; }
+					&:nth-child(2 of .tabbrowser-tab:not([hidden], [selected], [visuallyselected])) { --nept-card-depth: 1; }
+					&:nth-child(3 of .tabbrowser-tab:not([hidden], [selected], [visuallyselected])) { --nept-card-depth: 2; }
+
+					&:nth-child(-n+3 of .tabbrowser-tab:not([hidden], [selected], [visuallyselected])) {
+						margin-block-end: calc(var(--nept-card-step) - var(--nept-card-height)) !important;
+					}
+
+					&:nth-last-child(1 of .tabbrowser-tab:not([hidden])) {
+						margin-block-end: var(--nept-card-front-offset) !important;
+					}
+
+					> .tab-stack {
+						transform: scale(calc(.82 + var(--nept-card-depth) * .045));
+						opacity: calc(.78 + var(--nept-card-depth) * .06);
+						pointer-events: none;
+					}
+
+					&:nth-child(n+4 of .tabbrowser-tab:not([hidden], [selected], [visuallyselected])) {
+						visibility: hidden;
+					}
+
+					&:is([selected], [visuallyselected]) {
+						z-index: 10;
+
+						> .tab-stack {
+							transform: translateY(var(--nept-card-front-offset));
+							opacity: 1;
+						}
+					}
+				}
+			}
+
+			&[movingtab] #tabbrowser-arrowscrollbox > .tabbrowser-tab {
+				transition: none !important;
+
+				> .tab-stack { transition: none; transform: none; }
+			}
+		}
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#vertical-tabs #tabbrowser-tabs[orient="vertical"] #tabbrowser-arrowscrollbox > .tabbrowser-tab {
+		transition: none !important;
+	}
+}

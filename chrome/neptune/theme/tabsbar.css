@@ -1,11 +1,27 @@
 /*---------- Tabs Bar ----------*/
+/* Nova retains the palette but omits the legacy pale group tokens still read by
+ * Firefox's group and drag code. Preserve Lucid's pale semantic surfaces. */
+@media -moz-pref("browser.nova.enabled") {
+	:root {
+		--tab-group-blue-pale: var(--color-blue-0);
+		--tab-group-purple-pale: var(--color-purple-0);
+		--tab-group-cyan-pale: var(--color-cyan-0);
+		--tab-group-orange-pale: var(--color-orange-0);
+		--tab-group-yellow-pale: var(--color-yellow-0);
+		--tab-group-pink-pale: var(--color-pink-0);
+		--tab-group-green-pale: var(--color-green-0);
+		--tab-group-red-pale: var(--color-red-0);
+		--tab-group-gray-pale: #f2f9ff;
+	}
+}
+
 #tabbrowser-tabs {
 	padding-inline-start: 0 !important;
 	border-inline-start: none !important;
 
 	&[orient="horizontal"] {
 		--scrollbutton-display: none;
-		--scrollbutton-padding: calc((var(--tab-min-height) - var(--size-item-small)) / 2) var(--tab-overflow-clip-margin);
+		--scrollbutton-padding: calc((var(--tab-min-height) - var(--size-item-small)) / 2) var(--tab-margin-overflow-clip);
 		--tab-min-width: calc(48px + var(--tab-margin-block)) !important;
 		--tab-max-width: 225px !important;
 
@@ -33,7 +49,7 @@
 			--tab-split-view-clip: calc(var(--space-xsmall) / -1);
 
 			&:not([pinned], tab-group[collapsed] > &:not([visuallyselected])) {
-				padding: var(--tab-overflow-clip-margin) !important;
+				padding: var(--tab-margin-overflow-clip) !important;
 
 				&:not(:nth-child(1 of :not([hidden])), tab-split-view-wrapper > &) {
 					margin-inline-start: var(--tab-margin-block) !important;
@@ -45,11 +61,11 @@
 					}
 
 					&:is([muted], [soundplaying], [activemedia-blocked]):not([tab-note]) {
-						--tab-min-width-extra-icons: calc(var(--size-item-xsmall) - var(--tab-overflow-clip-margin)) !important;
+						--tab-min-width-extra-icons: calc(var(--size-item-xsmall) - var(--tab-margin-overflow-clip)) !important;
 					}
 
 					&[tab-note]:not([muted], [soundplaying], [activemedia-blocked]) {
-						--tab-min-width-extra-icons: calc(var(--size-item-xsmall) + var(--tab-inline-padding)) !important;
+						--tab-min-width-extra-icons: calc(var(--size-item-xsmall) + var(--tab-padding-inline)) !important;
 					}
 
 					&[tab-note]:is([muted], [soundplaying], [activemedia-blocked]) {
@@ -78,7 +94,7 @@
 			}
 
 			&:nth-child(1 of :not([pinned], [selected], tab-group > &)) {
-				--tab-loading-fill: transparent !important;
+				--tab-icon-fill-loading: transparent !important;
 			}
 
 			#tabbrowser-tabs:not(:has(tab-group, #pinned-tabs-container:not(:empty), &:nth-child(2 of :not([hidden])))) :is(&:only-of-type, :has(&[hidden]) &:nth-of-type(-n+2)) {
@@ -103,8 +119,8 @@
 				}
 
 				#tabbrowser-tabs[movingtab][movingtab-addToGroup]:not(:is([movingtab-group], [movingtab-ungroup])) &[dragtarget] {
-					margin-inline-start: calc(var(--size-item-small) + var(--tab-icon-end-margin)) !important;
-					width: calc(100% - (var(--size-item-small) + var(--tab-icon-end-margin))) !important;
+					margin-inline-start: calc(var(--size-item-small) + var(--tab-icon-margin-inline-end)) !important;
+					width: calc(100% - (var(--size-item-small) + var(--tab-icon-margin-inline-end))) !important;
 					transition: margin-inline 100ms ease-out, width 100ms ease-out !important;
 				}
 
@@ -116,11 +132,11 @@
 				}
 
 				tab-group:is(:not([collapsed]), [collapsed][hasactivetab]) > &:not(#tabbrowser-tabs[movingtab]:is([movingtab-group], [movingtab-ungroup]) tab-group &[dragtarget]) {
-					margin-inline-start: calc(var(--size-item-small) + var(--tab-icon-end-margin)) !important;
+					margin-inline-start: calc(var(--size-item-small) + var(--tab-icon-margin-inline-end)) !important;
 				}
 
 				#tabbrowser-arrowscrollbox > &:not([selected], [multiselected]) {
-					margin-inline-end: calc(var(--size-item-small) + var(--tab-icon-end-margin) + (var(--tab-inline-padding) - var(--tab-inner-inline-margin))) !important;
+					margin-inline-end: calc(var(--size-item-small) + var(--tab-icon-margin-inline-end) + (var(--tab-padding-inline) - var(--tab-margin-inline-inner))) !important;
 				}
 			}
 		}
@@ -180,7 +196,7 @@
 
 		#tabbrowser-tabs[orient="horizontal"] > & {
 			height: var(--tabstrip-min-height) !important;
-			margin-inline: 0 var(--tab-inline-padding) !important;
+			margin-inline: 0 var(--tab-padding-inline) !important;
 			padding-inline: calc((var(--tabstrip-min-height) - var(--icon-size-xsmall)) / 2) !important;
 		}
 
@@ -218,7 +234,7 @@
 
 	.tab-group-label-container {
 		#tabbrowser-tabs[orient="horizontal"] tab-group > & {
-			padding-inline: var(--tab-overflow-clip-margin) !important;
+			padding-inline: var(--tab-margin-overflow-clip) !important;
 			margin-inline-start: var(--tab-margin-block) !important;
 
 			/*If the first tab is a tab group, keep the same start margin as a normal tab.*/
@@ -236,11 +252,11 @@
 		}
 
 		#tabbrowser-tabs[orient="vertical"][expanded] & {
-			margin-inline: var(--tab-inner-inline-margin) !important;
+			margin-inline: var(--tab-margin-inline-inner) !important;
 
 			/* Reserve space for the "tab group overflow count" only when its shown. If the counter is removed, comment it out. */
 			#tabbrowser-tabs:not([movingtab]) tab-group[collapsed][hasactivetab][hasmultipletabs] > & {
-				margin-inline-end: calc(var(--size-item-small) + var(--tab-inner-inline-margin) + var(--space-medium)) !important;
+				margin-inline-end: calc(var(--size-item-small) + var(--tab-margin-inline-inner) + var(--space-medium)) !important;
 				transition: margin-inline 100ms ease-out;
 			}
 		}
@@ -283,7 +299,7 @@
 				}
 
 				#tabbrowser-tabs[orient="horizontal"] & {
-					padding-inline: var(--tab-inline-padding) !important;
+					padding-inline: var(--tab-padding-inline) !important;
 
 					tab-group[collapsed] > .tab-group-label-container & {
 						box-shadow:
@@ -319,14 +335,14 @@
 					-moz-context-properties: fill;
 					min-width: -moz-available !important;
 					margin-inline-end: 0 !important;
-					padding-inline-start: calc(var(--size-item-small) + var(--tab-icon-end-margin) + (var(--tab-inline-padding) - var(--tab-inner-inline-margin))) !important;
-					background: url("../assets/icons/tab-group.svg") no-repeat calc(var(--tab-inline-padding) - var(--tab-inner-inline-margin)) transparent !important;
+					padding-inline-start: calc(var(--size-item-small) + var(--tab-icon-margin-inline-end) + (var(--tab-padding-inline) - var(--tab-margin-inline-inner))) !important;
+					background: url("../assets/icons/tab-group.svg") no-repeat calc(var(--tab-padding-inline) - var(--tab-margin-inline-inner)) transparent !important;
 					color: light-dark(var(--tab-group-color), var(--tab-group-color-invert)) !important;
 					fill: light-dark(var(--tab-group-color), var(--tab-group-color-invert));
 					text-align: left !important;
 
 					tab-group[collapsed] > .tab-group-label-container & {
-						background: url("../assets/icons/tab-group-collapsed.svg") no-repeat calc(var(--tab-inline-padding) - var(--tab-inner-inline-margin)) !important;
+						background: url("../assets/icons/tab-group-collapsed.svg") no-repeat calc(var(--tab-padding-inline) - var(--tab-margin-inline-inner)) !important;
 						color: inherit !important;
 
 						&[dragover-groupTarget] {
@@ -344,7 +360,7 @@
 					background-color: color-mix(in oklab, light-dark(var(--tab-group-color), var(--tab-group-color-invert)) 70%, transparent) !important;
 					width: var(--tab-group-label-height) !important;
 					max-width: unset !important;
-					margin-inline: var(--tab-inner-inline-margin) !important;
+					margin-inline: var(--tab-margin-inline-inner) !important;
 					box-shadow: var(--shadow-inner-glow) color-mix(in oklab, light-dark(var(--tab-group-color), var(--tab-group-color-invert)) 20%, transparent), var(--shadow-inner-depth) color-mix(in oklab, light-dark(var(--tab-group-color), var(--tab-group-color-invert)) 20%, transparent);
 
 					tab-group[collapsed] > .tab-group-label-container & {
@@ -372,7 +388,7 @@
 		font-family: monospace;
 
 		#tabbrowser-tabs[orient="horizontal"] & {
-			margin-inline: var(--tab-overflow-clip-margin) 0 !important;
+			margin-inline: var(--tab-margin-overflow-clip) 0 !important;
 			padding-inline: 0 !important;
 
 			tab-group[collapsed][hasactivetab][hasmultipletabs]:has(+ #tabbrowser-arrowscrollbox-periphery) > & {
@@ -384,7 +400,7 @@
 				padding: 0 var(--tab-group-label-padding) !important;
 				margin: 0 auto auto !important;
 				border-radius: 0 0 var(--border-radius-small) var(--border-radius-small);
-				box-shadow: var(--shadow-inner-glow) color-mix(in oklab, light-dark(var(--tab-group-color), var(--tab-group-color-pale)) 15%, var(--lwt-accent-color)), var(--shadow-inner-depth) color-mix(in oklab, light-dark(var(--tab-group-color), var(--tab-group-color-pale)) 15%, var(--lwt-accent-color)), var(--box-shadow-card);
+				box-shadow: var(--shadow-inner-glow) color-mix(in oklab, light-dark(var(--tab-group-color), var(--tab-group-color-pale)) 15%, var(--lwt-accent-color, transparent)), var(--shadow-inner-depth) color-mix(in oklab, light-dark(var(--tab-group-color), var(--tab-group-color-pale)) 15%, var(--lwt-accent-color, transparent)), var(--card-box-shadow);
 			}
 		}
 
@@ -395,7 +411,7 @@
 				position: absolute;
 				background-color: color-mix(in oklab, light-dark(var(--tab-group-color), var(--tab-group-color-invert)) 8%, transparent);
 				padding: 0 var(--tab-group-label-padding) !important;
-				inset: auto var(--tab-inner-inline-margin) calc(var(--tab-min-height) + var(--space-medium) + 7px) auto;
+				inset: auto var(--tab-margin-inline-inner) calc(var(--tab-min-height) + var(--space-medium) + 7px) auto;
 				border-radius: var(--border-radius-large);
 			}
 		}
@@ -448,10 +464,10 @@
 
 		#tabbrowser-tabs[orient="vertical"][expanded] & {
 			grid-template-columns: repeat(2, 1fr) !important;
-			margin-inline: var(--tab-inner-inline-margin) !important;
+			margin-inline: var(--tab-margin-inline-inner) !important;
 
 			tab-group > &:not([dragtarget]) {
-				margin-inline-start: calc(var(--size-item-small) + var(--tab-icon-end-margin) + var(--tab-inner-inline-margin)) !important;
+				margin-inline-start: calc(var(--size-item-small) + var(--tab-icon-margin-inline-end) + var(--tab-margin-inline-inner)) !important;
 			}
 		}
 
@@ -463,14 +479,14 @@
 
 .tabbrowser-tab {
 	--tab-label-mask-size: 0 !important;
-	--tab-icon-end-margin: inherit !important;
+	--tab-icon-margin-inline-end: inherit !important;
 
 	&[usercontextid] {
-		--tab-loading-fill: var(--identity-tab-color);
+		--tab-icon-fill-loading: var(--identity-tab-color);
 	}
 
 	tab-group &:not([usercontextid]) {
-		--tab-loading-fill: light-dark(var(--tab-group-color), var(--tab-group-color-pale));
+		--tab-icon-fill-loading: light-dark(var(--tab-group-color), var(--tab-group-color-pale));
 	}
 
 	#tabbrowser-tabs tab-split-view-wrapper & {
@@ -575,7 +591,7 @@
 					box-shadow:
 						var(--shadow-inner-glow) color-mix(in oklab, var(--identity-tab-color) 15%, var(--lwt-accent-color, transparent)),
 						var(--shadow-inner-depth) color-mix(in oklab, var(--identity-tab-color) 15%, var(--lwt-accent-color, transparent)),
-						0 0 0 var(--tab-overflow-clip-margin) color-mix(in oklab, var(--identity-tab-color) 8%, transparent)
+						0 0 0 var(--tab-margin-overflow-clip) color-mix(in oklab, var(--identity-tab-color) 8%, transparent)
 					!important;
 				}
 			}
@@ -599,7 +615,7 @@
 
 			#tabbrowser-tabs[orient="horizontal"] > #tabbrowser-arrowscrollbox .tabbrowser-tab:not([usercontextid], tab-group .tabbrowser-tab):hover > .tab-stack > & {
 				background-color: var(--nept-tab-hover-background) !important;
-				box-shadow: 0 0 0 var(--tab-overflow-clip-margin) var(--nept-tab-hover-shadow-color) !important;
+				box-shadow: 0 0 0 var(--tab-margin-overflow-clip) var(--nept-tab-hover-shadow-color) !important;
 			}
 
 			#tabbrowser-tabs[orient="horizontal"] > #pinned-tabs-container .tabbrowser-tab > .tab-stack > & {
@@ -643,7 +659,7 @@
 				}
 
 				#tabbrowser-arrowscrollbox[orient="horizontal"] tab:hover & {
-					box-shadow: 0 0 0 var(--tab-overflow-clip-margin) color-mix(in oklab, var(--identity-tab-color) 2%, transparent) !important;
+					box-shadow: 0 0 0 var(--tab-margin-overflow-clip) color-mix(in oklab, var(--identity-tab-color) 2%, transparent) !important;
 				}
 			}
 
@@ -687,7 +703,7 @@
 
 			#tabbrowser-tabs[orient="horizontal"] > #tabbrowser-arrowscrollbox .tabbrowser-tab:not([usercontextid]) & {
 				background-color: var(--nept-tab-selected-background) !important;
-				box-shadow: 0 0 0 var(--tab-overflow-clip-margin) var(--nept-tab-multiselected-shadow-color) !important;
+				box-shadow: 0 0 0 var(--tab-margin-overflow-clip) var(--nept-tab-multiselected-shadow-color) !important;
 			}
 
 			#tabbrowser-tabs[orient="horizontal"]:not([movingtab-group], [movingtab-ungroup]) > #tabbrowser-arrowscrollbox tab-group .tabbrowser-tab:not([usercontextid]) > .tab-stack > & {
@@ -697,7 +713,7 @@
 
 			#tabbrowser-tabs[orient="horizontal"]:not([movingtab-group]) > #tabbrowser-arrowscrollbox .tabbrowser-tab[usercontextid] > .tab-stack > & {
 				background-color: color-mix(in srgb, var(--identity-tab-color) 15%, var(--lwt-accent-color, transparent)) !important;
-				box-shadow: 0 0 0 var(--tab-overflow-clip-margin) color-mix(in oklab, var(--identity-tab-color) 30%, transparent) !important;
+				box-shadow: 0 0 0 var(--tab-margin-overflow-clip) color-mix(in oklab, var(--identity-tab-color) 30%, transparent) !important;
 			}
 
 			#tabbrowser-tabs:not([movingtab-group], [movingtab-ungroup]) > :is(#pinned-tabs-container, #tabbrowser-arrowscrollbox[orient="vertical"]) .tabbrowser-tab[usercontextid]:not([dragtarget]) > .tab-stack > & {
@@ -750,7 +766,7 @@
 
 			#tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab:not([dragtarget]) & {
 				&:not(tab-split-view-wrapper > .tabbrowser-tab &) {
-					inset-inline: var(--tab-inner-inline-margin) !important;
+					inset-inline: var(--tab-margin-inline-inner) !important;
 				}
 
 				tab-split-view-wrapper > .tabbrowser-tab:first-of-type & {
@@ -759,7 +775,7 @@
 			}
 
 			#tabbrowser-tabs[orient="vertical"]:not([expanded]) .tabbrowser-tab:not([dragtarget]) & {
-				inset-inline: var(--tab-inner-inline-margin) !important;
+				inset-inline: var(--tab-margin-inline-inner) !important;
 
 				tab-split-view-wrapper > .tabbrowser-tab:first-of-type & {
 					border-radius: var(--tab-border-radius) var(--tab-border-radius) 0 0 !important;
@@ -799,11 +815,11 @@
 		}
 
 		:root #tabbrowser-tabs[orient="horizontal"] tab &[pinned] {
-			padding: 0 var(--tab-inline-padding) !important;
+			padding: 0 var(--tab-padding-inline) !important;
 		}
 
 		#tabbrowser-tabs[orient="vertical"]:not([expanded]) tab-split-view-wrapper > .tabbrowser-tab > .tab-stack > & {
-			padding-inline: var(--tab-inline-padding) !important;
+			padding-inline: var(--tab-padding-inline) !important;
 		}
 
 		#tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab[pictureinpicture] & {
@@ -824,11 +840,11 @@
 
 				/* Compensate the padding of the tab with a normal close-button state to center the label. */
 				&:not(#tabbrowser-tabs[closebuttons="activetab"] &:not([selected], tab-split-view-wrapper > tab &)):not(tab:is([tab-note], [muted], [soundplaying], [activemedia-blocked]) &) {
-					padding-inline-end: calc(var(--size-item-xsmall) + var(--tab-inline-padding));
+					padding-inline-end: calc(var(--size-item-xsmall) + var(--tab-padding-inline));
 				}
 
 				&[textoverflow] > .tab-label {
-					width: calc(100% + var(--tab-inline-padding));
+					width: calc(100% + var(--tab-padding-inline));
 				}
 			}
 
@@ -850,7 +866,7 @@
 			align-self: flex-start;
 			width: calc(var(--icon-size) + 4px) !important;
 			height: calc(var(--icon-size) + 4px) !important;
-			padding: 0 var(--tab-overflow-clip-margin) var(--tab-overflow-clip-margin) !important;
+			padding: 0 var(--tab-margin-overflow-clip) var(--tab-margin-overflow-clip) !important;
 			margin-inline-end: 0 !important;
 			fill: accentcolor !important;
 			#tabbrowser-arrowscrollbox .tabbrowser-tab:not([selected], [pending]) & {
@@ -897,15 +913,15 @@
 			}
 
 			#tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:not([tab-note]) & {
-				margin-inline-start: var(--tab-inline-padding);
+				margin-inline-start: var(--tab-padding-inline);
 			}
 
 			#tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab:not([tab-note]) & {
-				margin-inline-start: calc(var(--tab-inline-padding) / 2);
+				margin-inline-start: calc(var(--tab-padding-inline) / 2);
 			}
 
 			#tabbrowser-tabs .tabbrowser-tab[tab-note] & {
-				margin-inline-start: calc(var(--tab-icon-end-margin) - var(--tab-overflow-clip-margin));
+				margin-inline-start: calc(var(--tab-icon-margin-inline-end) - var(--tab-margin-overflow-clip));
 			}
 
 			&:is([tab-note], [muted], [soundplaying], [activemedia-blocked]) {
@@ -923,7 +939,7 @@
 					margin-inline-start: auto;
 
 					.tabbrowser-tab[tab-note]:is([muted], [soundplaying], [activemedia-blocked]) &:not(:has(~ .tab-label-container[textoverflow])) {
-						padding-inline-start: calc(var(--icon-size-xsmall) + (var(--tab-icon-end-margin) - var(--tab-overflow-clip-margin)));
+						padding-inline-start: calc(var(--icon-size-xsmall) + (var(--tab-icon-margin-inline-end) - var(--tab-margin-overflow-clip)));
 					}
 				}
 
@@ -968,7 +984,7 @@
 			}
 
 			#tabbrowser-tabs[orient="horizontal"][overflow] > #tabbrowser-arrowscrollbox .tabbrowser-tab:not([selected], [muted], [soundplaying], [activemedia-blocked], tab-split-view-wrapper > .tabbrowser-tab) .tab-content > & > * {
-				margin-inline: calc((var(--tab-min-width-pref) - var(--size-item-small) - var(--tab-margin-block)) / 2 - var(--tab-inline-padding)) !important;
+				margin-inline: calc((var(--tab-min-width-pref) - var(--size-item-small) - var(--tab-margin-block)) / 2 - var(--tab-padding-inline)) !important;
 			}
 
 			#tabbrowser-tabs:not([movingtab]) > #tabbrowser-arrowscrollbox .tabbrowser-tab:hover .tab-content:not(:is(#tabbrowser-tabs[orient="vertical"]:not([expanded]), #tabbrowser-tabs[orient="horizontal"]) .tab-content) > &,
@@ -1041,7 +1057,7 @@
 			order: -1;
 
 			#tabbrowser-tabs[orient="horizontal"] & {
-				margin-inline-end: var(--tab-inline-padding) !important;
+				margin-inline-end: var(--tab-padding-inline) !important;
 				visibility: hidden;
 
 				tab:not([dragtarget]):hover & {
@@ -1055,7 +1071,7 @@
 			}
 
 			#tabbrowser-tabs[orient="vertical"][expanded] & {
-				margin-inline-end: calc(var(--tab-icon-end-margin) + 4px) !important;
+				margin-inline-end: calc(var(--tab-icon-margin-inline-end) + 4px) !important;
 				display: none;
 
 				#tabbrowser-tabs:not([movingtab]) > #tabbrowser-arrowscrollbox .tabbrowser-tab:hover & {
@@ -1140,7 +1156,7 @@
 
 .tab-group-editor-panel {
 	--panel-padding: var(--space-medium) !important;
-	--panel-separator-padding: var(--arrowpanel-menuitem-margin-inline) !important;
+	--panel-separator-padding: var(--panel-menuitem-margin-inline) !important;
 	--button-border: none !important;
 	--button-min-height-small: var(--button-min-height) !important;
 	--icon-size: var(--size-item-xsmall) !important;
@@ -1157,7 +1173,7 @@
 	.tab-group-editor-name,
 	.tab-group-editor-swatches {
 		padding-block: var(--panel-subview-body-padding-block) !important;
-		padding-inline: var(--arrowpanel-menuitem-margin-inline);
+		padding-inline: var(--panel-menuitem-margin-inline);
 	}
 
 	.tab-group-editor-swatch {
@@ -1212,7 +1228,7 @@
 	}
 }
 
-@media (forced-colors: active) {
+@media (forced-colors) {
 	#tabbrowser-tabs :is(.tab-background, .tab-group-label, .tab-group-line) {
 		backdrop-filter: none !important;
 		box-shadow: none !important;

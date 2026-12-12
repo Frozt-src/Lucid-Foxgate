@@ -1,0 +1,3 @@
+# Local browser profiles, developer environments, and validation captures.
+.local/
+__pycache__/

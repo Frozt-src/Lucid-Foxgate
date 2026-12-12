@@ -54,7 +54,7 @@ textarea:not(#select-translations-panel-text-area) {
 	}
 }
 
-@media (forced-colors: active) {
+@media (forced-colors) {
 	#searchbar,
 	.urlbar-background,
 	.findbar-textbox,

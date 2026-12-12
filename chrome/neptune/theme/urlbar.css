@@ -25,7 +25,8 @@
 
 .urlbar {
 	height: var(--urlbar-height) !important;
-	width: var(--urlbar-width) !important;
+	/* Firefox 157 dropped the JS-measured --urlbar-width; auto is what the old rule resolved to. */
+	width: auto !important;
 	margin: 0 !important;
 	font-size: var(--default-font-size) !important;
 	transition: opacity var(--inactive-window-transition);
@@ -98,6 +99,8 @@
 		}
 
 		> .searchmode-switcher {
+			/* Replaces the removed --urlbar-searchmodeswitcher-inline-padding. */
+			--button-padding: 0 var(--urlbar-icon-padding) !important;
 			margin-inline: 0 !important;
 			border-radius: var(--border-radius-large) 0 0 var(--border-radius-large) !important;
 
@@ -130,7 +133,6 @@
 			background-color: var(--button-background-color-primary) !important;
 			color: var(--button-text-color-primary)  !important;
 			margin-inline: var(--urlbar-icon-padding) !important;
-			padding-block: var(--urlbar-container-padding) !important;
 			border-radius: var(--border-radius-large) !important;
 
 			&:hover {
@@ -167,7 +169,7 @@
 
 /* Keep remote website pixels in the backdrop surface only while the
  * results popover is open; internal Firefox pages do not need this bridge. */
-#navigator-toolbox:has(.urlbar[open]:popover-open) + #browser {
+#navigator-toolbox:has(.urlbar[open]:popover-open, .urlbar[open] > .urlbarView:popover-open) + #browser {
 	backdrop-filter: blur(0) !important;
 }
 
@@ -189,14 +191,16 @@
 		backdrop-filter: none !important;
 	}
 
-	> .urlbarView-body-outer > .urlbarView-body-inner {
-		width: inherit !important;
+	/* Firefox 158 removed the body wrappers and moved their gutter width and margin onto the
+	   results list. Auto matches what the old wrapper's inherited width resolved to. */
+	> .urlbarView-results {
+		width: auto !important;
 		margin-inline: 0 !important;
 		border: none !important;
 	}
 
 	> .search-one-offs:not([hidden]) {
-		width: calc(100% - 2 * (var(--urlbarView-item-block-padding) + var(--urlbarView-favicon-margin-start) + var(--border-width))) !important;
+		width: auto !important;
 		margin-inline: auto;
 		display: none !important;
 	}
@@ -214,8 +218,57 @@
 	backdrop-filter: saturate(1) blur(3px) !important;
 }
 
+/* Firefox 157 anchors a separate results popover to the input. Keep its native
+ * joint-background clips and paint both halves with Lucid's existing material. */
+#urlbar-container > .urlbar[popover-open] {
+	--urlbar-background-color-focus: var(--nept-secondary-background);
+	--urlbar-background-border-open: 1px solid var(--nept-separator-color);
+	--urlbar-background-border-radius: var(--border-radius-xlarge);
+	--urlbar-background-border-top-radius-open: var(--border-radius-xlarge);
+	--urlbar-background-box-shadow-open: var(--nept-small-shadow), var(--nept-menu-shadow);
+
+	/* Nova adds an accent outline inside the joint glass surface. */
+	@media not (forced-colors) {
+		--urlbar-input-container-outline-open: none !important;
+		--urlbar-input-container-outline-open-focused: none !important;
+	}
+
+	> .urlbar-background {
+		background-color: var(--urlbar-background-color-focus) !important;
+		border: var(--urlbar-background-border-open) !important;
+		border-radius: var(--border-radius-xlarge) var(--border-radius-xlarge) 0 0 !important;
+		outline: none !important;
+		backdrop-filter: saturate(1) blur(3px) !important;
+		box-shadow: var(--urlbar-background-box-shadow-open) !important;
+	}
+
+	> .urlbarView:popover-open {
+		width: auto !important;
+		/* Preserve the baseline's resolved margins; Nova's native margins are negative. */
+		margin: 0 !important;
+		/* With zero popup margins, both glass edges extend by just the input's overhang. */
+		--urlbarview-margin-block: 0px !important;
+		--urlbarview-margin-inline: 0px !important;
+		--urlbarview-joint-background-outset-inline: var(--urlbar-background-overhang-open) !important;
+		--urlbarview-joint-background-outset-block: var(--urlbar-background-overhang-open) !important;
+
+		> .urlbarView-background {
+			backdrop-filter: saturate(1) blur(3px) !important;
+		}
+	}
+}
+
 @media (prefers-reduced-transparency: reduce) {
-	#navigator-toolbox:has(.urlbar[open]:popover-open) + #browser {
+	#urlbar-container > .urlbar[popover-open] {
+		--urlbar-background-color-focus: Canvas;
+
+		> .urlbar-background,
+		> .urlbarView:popover-open > .urlbarView-background {
+			backdrop-filter: none !important;
+		}
+	}
+
+	#navigator-toolbox:has(.urlbar[open]:popover-open, .urlbar[open] > .urlbarView:popover-open) + #browser {
 		backdrop-filter: none !important;
 	}
 
@@ -238,8 +291,20 @@
 	}
 }
 
-@media (forced-colors: active) {
-	#navigator-toolbox:has(.urlbar[open]:popover-open) + #browser {
+/* Firefox chrome uses forced-colors: requested, rather than active. */
+@media (forced-colors) {
+	#urlbar-container > .urlbar[popover-open] {
+		--urlbar-background-color-focus: Canvas !important;
+		--urlbar-background-border-open: 2px solid Highlight !important;
+		--urlbar-background-box-shadow-open: none !important;
+
+		> .urlbar-background,
+		> .urlbarView:popover-open > .urlbarView-background {
+			backdrop-filter: none !important;
+		}
+	}
+
+	#navigator-toolbox:has(.urlbar[open]:popover-open, .urlbar[open] > .urlbarView:popover-open) + #browser {
 		backdrop-filter: none !important;
 	}
 
@@ -293,6 +358,12 @@
 		border: var(--button-border) !important;
 		border-radius: var(--border-radius-medium) !important;
 
+		/* Nova's generic button border is accent-colored. Keep row geometry and
+		 * selection feedback without outlining every suggestion. */
+		@media not (forced-colors) {
+			border-color: transparent !important;
+		}
+
 		> .urlbarView-row-inner {
 			flex-wrap: nowrap !important;
 			align-items: center !important;
@@ -311,7 +382,7 @@
 				line-height: 1.28 !important;
 
 				&:not(:empty) ~ .urlbarView-action:not(.urlbarView-row[has-url] > .urlbarView-row-inner > .urlbarView-no-wrap > .urlbarView-action) {
-					margin-inline-end: var(--urlbarView-favicon-margin-start);
+					margin-inline-end: 0;
 				}
 			}
 
@@ -321,7 +392,7 @@
 			}
 
 			> .urlbarView-action-btn {
-				padding: var(--urlbarView-row-gutter) var(--urlbarView-icon-margin-start) !important;
+				padding: 0 !important;
 				border: none !important;
 				border-radius: var(--border-radius-small) !important;
 				outline: none !important;
@@ -363,7 +434,7 @@
 			}
 
 			&[rich-suggestion][type="search"] {
-				min-height: calc(var(--size-item-medium) - 2 * var(--urlbarView-row-gutter) + var(--toolbarbutton-padding-inner)) !important;
+				min-height: 0 !important;
 			}
 		}
 
@@ -376,7 +447,7 @@
 			line-height: 1.333 !important;
 
 			&[overflow] {
-				margin-inline-end: var(--urlbarView-row-padding-inline) !important;
+				margin-inline-end: 0 !important;
 			}
 		}
 
@@ -424,7 +495,8 @@
 		}
 
 		.urlbarView-favicon {
-			margin-inline-end: calc(var(--urlbarView-icon-margin-end) - var(--urlbarView-favicon-margin-start) - 1px) !important;
+			/* The removed camel-case tokens resolved this margin to zero. */
+			margin-inline-end: 0 !important;
 
 			.urlbarView-row[type="restrict_keyword_bookmarks"] & {
 				content: url("../assets/icons/bookmark.svg");
@@ -437,8 +509,8 @@
 
 		&[rich-suggestion] > .urlbarView-row-inner {
 			> .urlbarView-favicon {
-				width: calc(var(--size-item-medium) - 2 * var(--urlbarView-row-gutter)) !important;
-				height: calc(var(--size-item-medium) - 2 * var(--urlbarView-row-gutter)) !important;
+				width: auto !important;
+				height: auto !important;
 			}
 
 			> .urlbarView-row-body > .urlbarView-row-body-top > .urlbarView-row-body-top-no-wrap {
@@ -460,7 +532,7 @@
 		}
 
 		&[has-action]:is([type="switchtab"], [type="remotetab"], [type="clipboard"]) > .urlbarView-row-inner > .urlbarView-no-wrap > .urlbarView-action {
-			padding: var(--urlbarView-row-gutter) var(--space-small) !important;
+			padding: 0 !important;
 			border: none !important;
 			border-radius: var(--border-radius-small) !important;
 			background-image: none !important;
@@ -495,7 +567,7 @@
 		content: "\2013" !important;
 	}
 
-	.urlbarView[noresults] > .urlbarView-body-outer > .urlbarView-body-inner > & {
+	.urlbarView[noresults] > & {
 		padding: 0 !important;
 	}
 }
@@ -545,7 +617,7 @@
 }
 
 #page-action-buttons {
-	--urlbar-icon-padding: calc((var(--urlbar-min-height) - 2px - 2px - 16px ) / 2) !important;
+	--urlbar-icon-padding: calc((var(--urlbar-height) - 2px - 2px - 16px ) / 2) !important;
 
 	> .urlbar-page-action:not(#reader-mode-button[readeractive], #picture-in-picture-button[pipactive], #translations-button[translationsactive]) {
 		margin-inline-end: calc(-1 * var(--size-item-small) - 2 * var(--urlbar-icon-padding));
@@ -598,7 +670,7 @@
 		fill-opacity: 0.6 !important;
 
 		> .notification-anchor-icon {
-			height: calc(var(--urlbar-min-height) - 2 * var(--urlbar-icon-padding));
+			height: calc(var(--urlbar-height) - 2 * var(--urlbar-icon-padding));
 		}
 
 		&:hover {

@@ -1,7 +1,7 @@
 @-moz-document url-prefix("about:"), url-prefix("chrome:"), url-prefix("resource:"), regexp(".*\\.pdf") {
 :root {
 	--background-color-canvas: var(--nept-background-canvas) !important;
-	--in-content-table-background: var(--nept-content-background) !important;
+	--table-background-color: var(--nept-content-background) !important;
 	--in-content-box-info-background: var(--nept-content-background) !important;
 	--background-color-box-info: var(--nept-background-canvas) !important;
 	--table-row-background-color: var(--nept-background-canvas) !important;
