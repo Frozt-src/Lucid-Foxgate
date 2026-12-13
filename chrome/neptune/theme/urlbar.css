@@ -453,10 +453,6 @@
 			}
 		}
 
-		&[has-url]:not([type$="tab"], [sponsored], [restyled-search]) .urlbarView-title-separator {
-			display: revert !important;
-		}
-
 		&[row-selectable]:not([selected]):hover {
 			background-color: var(--nept-item-hover-background) !important;
 			color: MenuText !important;
@@ -496,10 +492,13 @@
 			}
 		}
 
-		.urlbarView-favicon {
-			/* The removed camel-case tokens resolved this margin to zero. */
-			margin-inline-end: 0 !important;
+		/* Firefox 162 overlays a 24px type badge on the 16px favicon.
+		 * Leave 6px between the outer edge of the badge and the title. */
+		&[row-selectable]:not([type="tip"], [type="dynamic"]) > .urlbarView-row-inner > .urlbarView-favicon {
+			margin-inline-end: 10px !important;
+		}
 
+		.urlbarView-favicon {
 			.urlbarView-row[type="restrict_keyword_bookmarks"] & {
 				content: url("../assets/icons/bookmark.svg");
 			}
@@ -533,6 +532,21 @@
 			}
 		}
 
+		/* Keep the Switch to Tab pill inside the clipped result row.
+		 * Its inline padding already accounts for Firefox's tab icon. */
+		:root[uidensity="compact"] &[type="switchtab"] > .urlbarView-row-inner {
+			min-height: max(21px, 1.65em) !important;
+		}
+
+		&[type="switchtab"] .urlbarView-action.urlbarView-switchToTab {
+			padding-block: 1px !important;
+
+			@media (forced-colors: none) {
+				border-color: transparent !important;
+				background-color: var(--nept-item-hover-background) !important;
+			}
+		}
+
 		&[has-action]:is([type="switchtab"], [type="remotetab"], [type="clipboard"]) > .urlbarView-row-inner > .urlbarView-no-wrap > .urlbarView-action {
 			padding: 0 !important;
 			border: none !important;
@@ -563,10 +577,6 @@
 			}
 		}
 
-	}
-
-	.urlbarView-title-separator::before {
-		content: "\2013" !important;
 	}
 
 	.urlbarView[noresults] > & {
@@ -622,16 +632,16 @@
 	--urlbar-icon-padding: calc((var(--urlbar-height) - 2px - 2px - 16px ) / 2) !important;
 
 	> .urlbar-page-action:not(#reader-mode-button[readeractive], #picture-in-picture-button[pipactive], #translations-button[translationsactive]) {
-		margin-inline-end: calc(-1 * var(--size-item-small) - 2 * var(--urlbar-icon-padding));
-		visibility: collapse;
+		/* Keep the native action slots so the centered address stays put.
+		 * Firefox still removes unavailable actions with [hidden]. */
+		visibility: hidden;
 		opacity: 0;
-		transition: opacity 200ms ease-out, margin-inline 200ms ease-out, visibility 200ms linear;
+		transition: opacity var(--lucid-motion-fast) var(--lucid-ease),
+			visibility var(--lucid-motion-fast) linear;
 
-		&:is(.urlbar:is(:hover, [open]) &, [open]):not(#trust-icon-container:hover ~ #page-action-buttons > &) {
-			margin-inline-end: 0;
+		&:is(.urlbar:is(:hover, [focused], [open]) &, [open]):not(#trust-icon-container:hover ~ #page-action-buttons > &) {
 			visibility: visible;
 			opacity: 1;
-			transition-delay: 100ms;
 		}
 	}
 

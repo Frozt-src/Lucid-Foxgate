@@ -1062,7 +1062,7 @@
 
 				tab:not([dragtarget]):hover & {
 					visibility: visible;
-					animation: tab-hover-preview-fadein 0.3s ease-out both;
+					animation: tab-hover-preview-fadein var(--lucid-motion-fast) var(--lucid-ease) both;
 				}
 
 				#tabbrowser-tabs[closebuttons="activetab"][orient="horizontal"] tab-split-view-wrapper &:not([selected]) {

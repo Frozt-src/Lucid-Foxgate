@@ -15,6 +15,7 @@
 	--nept-glass-edge: light-dark(#ffffff99, #ffffff24);
 	--nept-glass-edge-soft: light-dark(#ffffff59, #ffffff14);
 	--nept-glass-shadow-color: light-dark(#17202b1a, #00000026);
+	--lucid-glass-hover: inset 0 1px var(--nept-glass-edge-soft);
 	--lucid-glass-rest: inset 0 1px var(--nept-glass-edge-soft),
 		inset 0 0 0 1px light-dark(#17202b0e, #ffffff08);
 	--lucid-glass-raised: inset 0 1px var(--nept-glass-edge),
@@ -55,8 +56,13 @@
 		--nept-urlbar-inner-shadow-B: var(--lucid-field-shadow);
 		--opt-tahoe-theme-urlbar-shadow: var(--lucid-field-shadow);
 
-		&:is(:hover, [focused]) {
+		&:hover {
 			--lucid-field-shadow: var(--lucid-glass-raised);
+		}
+
+		&[focused] {
+			--lucid-field-shadow: var(--lucid-glass-raised),
+				inset 0 0 0 1px color-mix(in srgb, AccentColor 45%, var(--nept-glass-edge));
 		}
 	}
 
@@ -69,15 +75,42 @@
 		}
 	}
 
+	/* Keep native result colors and give keyboard selection a stronger edge. */
+	.urlbarView-results > .urlbarView-row[row-selectable]:not([type="tip"], [type="dynamic"]) {
+		@media (prefers-reduced-motion: no-preference) {
+			transition: background-color var(--lucid-motion-fast) var(--lucid-ease),
+				box-shadow var(--lucid-motion-fast) var(--lucid-ease);
+		}
+
+		&:hover {
+			box-shadow: var(--lucid-glass-hover);
+		}
+
+		&[selected] {
+			box-shadow: var(--lucid-glass-rest);
+		}
+	}
+
 	/* Light the existing icon plate without moving the popup anchor or badge. */
-	:root:not([customizing], :-moz-window-inactive) #nav-bar .toolbarbutton-1:not([disabled], #lucid-extensions-nest *) {
+	:root:not([customizing], :-moz-window-inactive) :is(
+		#nav-bar .toolbarbutton-1,
+		#TabsToolbar :is(#tabs-newtab-button, #new-tab-button, #alltabs-button)
+	):not([disabled], #lucid-extensions-nest *, :root[lucid-extensions-open] #unified-extensions-button) {
 		> :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
 			border-radius: var(--border-radius-circle) !important;
-			transition: var(--lucid-glass-transition);
+			@media (prefers-reduced-motion: no-preference) {
+				transition: var(--lucid-glass-transition);
+			}
 		}
 
 		&:hover > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
-			box-shadow: inset 0 1px var(--nept-glass-edge) !important;
+			background-color: var(--nept-item-hover-background) !important;
+			box-shadow: var(--lucid-glass-hover) !important;
+		}
+
+		&:is([open="true"], [checked="true"], [aria-expanded="true"]) > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+			background-color: var(--nept-item-active-background) !important;
+			box-shadow: var(--lucid-glass-raised) !important;
 		}
 
 		&:active:hover > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
@@ -95,7 +128,16 @@
 	}
 
 	#tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab > .tab-stack > .tab-background {
-		transition: var(--lucid-glass-transition) !important;
+		transition: var(--lucid-glass-transition), scale var(--lucid-motion-fast) var(--lucid-ease) !important;
+	}
+
+	@media (forced-colors: none) {
+		/* Keep the hover light inside the pill, even on transparent New Tab. */
+		:root:not([customizing]) #TabsToolbar #tabbrowser-tabs[orient="horizontal"]:not([movingtab])
+		> #tabbrowser-arrowscrollbox > .tabbrowser-tab:hover:not([selected], [visuallyselected], [multiselected], [usercontextid], [dragtarget])
+		> .tab-stack > .tab-background {
+			box-shadow: var(--lucid-glass-hover) !important;
+		}
 	}
 
 	:root[customizing] #tabbrowser-tabs[orient="horizontal"] .tab-background,
@@ -171,6 +213,35 @@
 	@keyframes nept-liquid-tab-select {
 		from { transform: scale(.98, .985); }
 		to { transform: none; }
+	}
+
+	/* Spread a fine reflection along the upper curve of the selected tab. */
+	@keyframes lucid-tab-light {
+		from { transform: scaleX(.3); opacity: 1; }
+		to { transform: none; opacity: .45; }
+	}
+
+	:root:not([customizing], :-moz-window-inactive) #tabbrowser-tabs[orient="horizontal"]:not([movingtab])
+	> #tabbrowser-arrowscrollbox > .tabbrowser-tab[fadein]:not([pinned], [multiselected], [usercontextid], [dragtarget]) {
+		&:active:hover > .tab-stack > .tab-background {
+			scale: .985 .96;
+		}
+
+		&:is([selected], [visuallyselected]) > .tab-stack > .tab-background {
+			position: relative;
+
+			&::after {
+				content: "";
+				position: absolute;
+				pointer-events: none;
+				inset-inline: 18%;
+				inset-block-start: 0;
+				height: 1px;
+				background: linear-gradient(90deg, transparent, light-dark(#ffffffeb, #ffffff73), transparent);
+				opacity: .45;
+				animation: lucid-tab-light var(--lucid-motion-normal) var(--lucid-ease);
+			}
+		}
 	}
 
 	/* The list enters once per opening. Keep both background clips in place. */
