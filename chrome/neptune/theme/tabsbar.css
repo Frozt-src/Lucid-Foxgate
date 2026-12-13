@@ -299,30 +299,37 @@
 				}
 
 				#tabbrowser-tabs[orient="horizontal"] & {
-					padding-inline: var(--tab-padding-inline) !important;
+					padding-inline: calc(var(--tab-padding-inline) + 3px) !important;
+					position: relative;
+					background-color: var(--lucid-group-accent) !important;
+					color: var(--lucid-group-ink) !important;
+					/* Switch the surface and glyph together on light/dark changes. */
+					transition: none !important;
 
-					tab-group[collapsed] > .tab-group-label-container & {
-						box-shadow:
-							var(--shadow-inner-glow) color-mix(in oklab, light-dark(var(--tab-group-color), var(--tab-group-color-pale)) 5%, transparent),
-							var(--shadow-inner-depth) color-mix(in oklab, light-dark(var(--tab-group-color), var(--tab-group-color-pale)) 5%, transparent),
-							0 0 0 var(--tab-group-label-highlight-thickness) color-mix(in oklab, light-dark(var(--tab-group-color), var(--tab-group-color-pale)) 2%, transparent);
-
-						&:not([dragover-groupTarget]) {
-							background-color: color-mix(in oklab, light-dark(var(--tab-group-color-pale), var(--tab-group-color)) 20%, transparent) !important;
-						}
-
-						&[dragover-groupTarget] {
-							background-color: color-mix(in oklab, light-dark(var(--tab-group-color-pale), var(--tab-group-color)) 40%, transparent) !important;
-							box-shadow:
-								var(--shadow-inner-glow) color-mix(in oklab, light-dark(var(--tab-group-color), var(--tab-group-color-pale)) 10%, transparent),
-								var(--shadow-inner-depth) color-mix(in oklab, light-dark(var(--tab-group-color), var(--tab-group-color-pale)) 10%, transparent),
-								0 0 0 var(--tab-group-label-highlight-thickness) color-mix(in oklab, light-dark(var(--tab-group-color), var(--tab-group-color-pale)) 4%, transparent)
-							!important;
-						}
+					#tabbrowser-tabs[tablist-has-focus] &.tablist-keyboard-focus {
+						outline: 2px solid var(--lucid-group-ink) !important;
+						outline-offset: -3px !important;
 					}
 
-					tab-group:not([collapsed]) > .tab-group-label-container & {
-						box-shadow: 0 0 0 var(--tab-group-label-highlight-thickness) color-mix(in oklab, light-dark(var(--tab-group-color), var(--tab-group-color-pale)) 8%, transparent);
+					@media (forced-colors: none) and (prefers-contrast: no-preference) {
+						box-shadow:
+							inset 0 1px #ffffff42, inset 0 -1px #0002,
+							0 0 0 1px var(--lucid-group-rim), 0 1px 3px #0c172b33;
+
+						&:is(:hover, [dragover-groupTarget]) {
+							box-shadow:
+								inset 0 1px #ffffff57, inset 0 -1px #0002,
+								0 0 0 1px var(--lucid-group-rim), 0 0 0 2px var(--lucid-group-edge);
+						}
+
+						@media (prefers-reduced-motion: no-preference) {
+							transition: box-shadow var(--lucid-motion-normal) var(--lucid-ease),
+								scale var(--lucid-motion-fast) var(--lucid-ease) !important;
+
+							#tabbrowser-tabs:not([movingtab]) &:active {
+								scale: .94;
+							}
+						}
 					}
 				}
 
@@ -396,11 +403,18 @@
 			}
 
 			> .tab-group-overflow-count {
-				background-color: color-mix(in srgb, light-dark(var(--tab-group-color), var(--tab-group-color-invert)) 10%, var(--lwt-accent-color, transparent));
 				padding: 0 var(--tab-group-label-padding) !important;
-				margin: 0 auto auto !important;
-				border-radius: 0 0 var(--border-radius-small) var(--border-radius-small);
-				box-shadow: var(--shadow-inner-glow) color-mix(in oklab, light-dark(var(--tab-group-color), var(--tab-group-color-pale)) 15%, var(--lwt-accent-color, transparent)), var(--shadow-inner-depth) color-mix(in oklab, light-dark(var(--tab-group-color), var(--tab-group-color-pale)) 15%, var(--lwt-accent-color, transparent)), var(--card-box-shadow);
+				margin: auto !important;
+				border-radius: var(--tab-border-radius);
+				font-family: system-ui;
+				font-variant-numeric: tabular-nums;
+
+				color: var(--lucid-group-ink) !important;
+				background-color: var(--lucid-group-accent) !important;
+
+				@media (forced-colors: none) and (prefers-contrast: no-preference) {
+					box-shadow: inset 0 1px #ffffff42, 0 0 0 1px var(--lucid-group-rim);
+				}
 			}
 		}
 
@@ -473,6 +487,71 @@
 
 		#tabbrowser-tabs[orient="vertical"]:not([expanded]) & {
 			margin-inline: auto !important;
+		}
+	}
+}
+
+/* Keep group colors independent of the adaptive frame. Firefox stores an
+ * unnamed group as a zero-width space. Use the existing stack icons for it. */
+#tabbrowser-tabs[orient="horizontal"] tab-group {
+	&:is(:not([label]), [label=""], [label="\200b"]) .tab-group-label {
+		-moz-context-properties: fill, fill-opacity;
+		fill: currentColor !important;
+		fill-opacity: 1 !important;
+		background: url("../assets/icons/tab-group.svg") center / 16px no-repeat;
+
+		&[aria-expanded="false"] {
+			background-image: url("../assets/icons/tab-group-collapsed.svg");
+		}
+	}
+
+	@media (forced-colors: active), (prefers-contrast) {
+		--lucid-group-accent: CanvasText;
+		--lucid-group-ink: Canvas;
+		--lucid-group-selected: Canvas;
+
+		> .tabbrowser-tab[visuallyselected] > .tab-stack > .tab-content {
+			color: CanvasText !important;
+		}
+	}
+
+	@media (forced-colors: none) and (prefers-contrast: no-preference) {
+		--lucid-group-accent: color-mix(in srgb, var(--tab-group-color) 86%, light-dark(#101720, #f9fbff));
+		--lucid-group-ink: light-dark(white, #10151e);
+		--lucid-group-rim: light-dark(#ffffffb3, #0c12288c);
+		--lucid-group-edge: color-mix(in srgb, var(--lucid-group-accent) 25%, transparent);
+		--lucid-group-band: color-mix(in srgb, var(--lucid-group-accent) 12%, light-dark(#ffffff42, #080c1840));
+		--lucid-group-selected: color-mix(in srgb, var(--lucid-group-accent) 9%, light-dark(#ffffffeb, #24334bd9));
+
+		@media (prefers-reduced-transparency: reduce) {
+			--lucid-group-band: color-mix(in srgb, var(--lucid-group-accent) 14%, light-dark(#f4f6fa, #151a25));
+			--lucid-group-selected: light-dark(white, #29394f);
+		}
+
+		/* Bridge the gap between siblings without changing the scrollable
+		 * layout or the hit targets. The label must paint above the band. */
+		#tabbrowser-tabs:not([movingtab]) &:not([collapsed], :has(> :is(tab-split-view-wrapper, .tabbrowser-tab[multiselected]))) {
+			> :is(.tab-group-label-container, .tabbrowser-tab)::before {
+				content: "";
+				pointer-events: none;
+				position: absolute;
+				inset-block: 0;
+				inset-inline: calc(var(--tab-margin-block) / -2);
+				background-color: var(--lucid-group-band);
+				box-shadow: inset 0 1px var(--lucid-group-edge), inset 0 -1px var(--lucid-group-edge);
+			}
+
+			> .tab-group-label-container::before {
+				inset-inline-start: 0;
+				border-start-start-radius: var(--tab-border-radius);
+				border-end-start-radius: var(--tab-border-radius);
+			}
+
+			> .tabbrowser-tab:nth-last-child(1 of .tabbrowser-tab:not([hidden]))::before {
+				inset-inline-end: 0;
+				border-start-end-radius: var(--tab-border-radius);
+				border-end-end-radius: var(--tab-border-radius);
+			}
 		}
 	}
 }
@@ -572,12 +651,13 @@
 
 			/* Group tabs instantly revert to the default background color when dragged out of their group. */
 			#tabbrowser-tabs[orient="horizontal"]:not([movingtab-group], [movingtab-ungroup]) tab-group:is(:not([collapsed]), [collapsed][hasactivetab]) .tabbrowser-tab > .tab-stack > & {
-				background-color: color-mix(in srgb, light-dark(var(--tab-group-color), var(--tab-group-color-invert)) 10%, var(--lwt-accent-color, transparent)) !important;
-				box-shadow:
-					var(--shadow-inner-glow) light-dark(color-mix(in oklab, var(--tab-group-color) 15%, var(--lwt-accent-color, transparent)), color-mix(in oklab, var(--tab-group-color-pale) 5%, var(--lwt-accent-color, transparent))),
-					var(--shadow-inner-depth) light-dark(color-mix(in oklab, var(--tab-group-color) 15%, var(--lwt-accent-color, transparent)), color-mix(in oklab, var(--tab-group-color-pale) 5%, var(--lwt-accent-color, transparent))),
-					0 0 0 var(--tab-group-label-highlight-thickness) color-mix(in oklab, light-dark(var(--tab-group-color), var(--tab-group-color-pale)) 8%, transparent)
-				!important;
+				background-color: var(--lucid-group-selected) !important;
+
+				@media (forced-colors: none) and (prefers-contrast: no-preference) {
+					box-shadow:
+						inset 0 1px light-dark(white, #ffffff38),
+						0 0 0 1px var(--lucid-group-edge), 0 1px 3px #0002 !important;
+				}
 			}
 
 			#tabbrowser-tabs:not([movingtab][movingtab-group]) .tabbrowser-tab[usercontextid]:not(#tabbrowser-tabs[orient="horizontal"] > #tabbrowser-arrowscrollbox .tabbrowser-tab, tab-group[collapsed] > .tabbrowser-tab[visuallyselected]) > .tab-stack > & {
