@@ -119,6 +119,71 @@
 	}
 }
 
+/* The session-restore tip is a tab-specific Firefox infobar. Keep the native
+ * toolbar position whenever another notification needs the same space. */
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+	#navigator-toolbox #notifications-toolbar {
+		@media not -moz-pref("sidebar.verticalTabs") {
+			&:has(notification-message[value="RESTORE_SESSION_STARTUP_INFOBAR"]):not(:has(notification-message:not([value="RESTORE_SESSION_STARTUP_INFOBAR"]))) {
+				order: 2;
+			}
+		}
+
+		.notificationbox-stack > notification-message[value="RESTORE_SESSION_STARTUP_INFOBAR"] {
+			--message-bar-border-radius: 24px !important;
+			--message-bar-container-gap: 10px !important;
+			--message-bar-container-padding-inline: 12px 6px !important;
+			--message-bar-icon-color: light-dark(#464a83, #c4cafa) !important;
+			--info-bar-text-color: light-dark(#252632, #f2f1f8) !important;
+			--button-size-icon-small: 24px !important;
+			--button-min-height-small: 24px !important;
+			--button-min-height: 24px !important;
+			--space-xsmall: 1px !important;
+
+			box-sizing: border-box;
+			width: fit-content;
+			max-width: calc(100% - 24px);
+			margin-inline: auto !important;
+			margin-block-end: 7px !important;
+			border: none !important;
+			border-radius: var(--message-bar-border-radius) !important;
+			background-color: light-dark(#fafaffdc, #42424edb) !important;
+			background-image: linear-gradient(#ffffff0c, #ffffff04);
+			box-shadow: var(--lucid-glass-rest), 0 2px 5px #09092115 !important;
+			backdrop-filter: blur(12px);
+
+			moz-button.notification-button {
+				--button-background-color-primary: light-dark(#53538316, #c9ccff24) !important;
+				--button-background-color-primary-hover: light-dark(#53538325, #c9ccff35) !important;
+				--button-background-color-primary-active: light-dark(#53538333, #c9ccff43) !important;
+				--button-text-color-primary: light-dark(#414579, #e9ebff) !important;
+				--button-border-color-primary: transparent !important;
+				--button-border-radius: var(--border-radius-circle) !important;
+				font-weight: 550;
+			}
+
+			/* Firefox removes the bar on margin-top transitionend. Leave the
+			 * actual margin and the choice to animate under Firefox's control. */
+			@media (prefers-reduced-motion: no-preference) {
+				&.animated {
+					transition: margin-top var(--lucid-motion-normal) var(--lucid-ease),
+						opacity var(--lucid-motion-normal) var(--lucid-ease) !important;
+				}
+			}
+
+			@media (prefers-reduced-transparency: reduce) {
+				background-color: light-dark(#fafaff, #42424e) !important;
+				backdrop-filter: none;
+			}
+
+			@media (max-width: 880px) {
+				--message-bar-border-radius: 16px !important;
+				padding-block-end: 7px;
+			}
+		}
+	}
+}
+
 @media not -moz-pref("sidebar.verticalTabs") {
 	/* Keep the full-width rail invisible; individual tab pills carry state. */
 	#tabbrowser-tabs[orient="horizontal"] > #tabbrowser-arrowscrollbox {
