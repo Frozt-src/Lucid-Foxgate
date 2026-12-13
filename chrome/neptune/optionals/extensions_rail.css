@@ -15,7 +15,7 @@
 	border-radius: var(--border-radius-circle) !important;
 	box-shadow: var(--opt-tahoe-theme-toolbar-item-shadow, none) !important;
 	clip-path: inset(0 0 0 calc(100% - 32px) round var(--border-radius-circle));
-	transition: clip-path 160ms ease-out;
+	transition: clip-path var(--lucid-motion-normal) var(--lucid-ease);
 	&[hidden] { display: none !important; }
 	#unified-extensions-view {
 		display: flex !important;
@@ -98,7 +98,7 @@
 :root[lucid-extensions-ready] #unified-extensions-button {
 	position: relative !important;
 	z-index: 11 !important;
-	transition: transform 160ms ease-out !important;
+	transition: transform var(--lucid-motion-normal) var(--lucid-ease) !important;
 }
 :root[lucid-extensions-open] {
 	#lucid-extensions-nest { clip-path: inset(0 round var(--border-radius-circle)); }

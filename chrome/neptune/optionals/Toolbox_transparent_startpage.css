@@ -34,7 +34,7 @@
 			}
 
 			> .urlbar:not([open]) > .urlbar-background {
-				background-color: light-dark(#ffffff80, #ffffff33) !important;
+				background-color: var(--nept-glass-field, light-dark(#ffffff80, #ffffff33)) !important;
 				backdrop-filter: saturate(1.2) blur(6px);
 
 				&:not(.urlbar[open] > &) {
@@ -42,11 +42,11 @@
 				}
 
 				.urlbar:hover > & {
-					background-color: light-dark(#ffffff99, #ffffff3f) !important;
+					background-color: var(--nept-glass-field-hover, light-dark(#ffffff99, #ffffff3f)) !important;
 				}
 
 				.urlbar[focused] > & {
-					background-color: light-dark(#ffffff8c, #ffffff26) !important;
+					background-color: var(--nept-glass-field-focus, light-dark(#ffffff8c, #ffffff26)) !important;
 				}
 			}
 		}
@@ -55,10 +55,10 @@
 			> #tabbrowser-arrowscrollbox {
 				.tabbrowser-tab:not([dragtarget]) .tab-background {
 					&:is([selected], [multiselected]) {
-						opacity: 0.7;
+						opacity: var(--lucid-selected-opacity, 0.7);
 
 						@media (prefers-color-scheme: dark) {
-							opacity: 0.5;
+							opacity: var(--lucid-selected-opacity, 0.5);
 						}
 					}
 
@@ -230,7 +230,7 @@
 			}
 
 			> .urlbar:not([open]) > .urlbar-background {
-				background-color: light-dark(#ffffff80, #ffffff33) !important;
+				background-color: var(--nept-glass-field, light-dark(#ffffff80, #ffffff33)) !important;
 				backdrop-filter: saturate(1.2) blur(6px);
 
 				&:not(.urlbar[open] > &) {
@@ -238,11 +238,11 @@
 				}
 
 				.urlbar:hover > & {
-					background-color: light-dark(#ffffff99, #ffffff3f) !important;
+					background-color: var(--nept-glass-field-hover, light-dark(#ffffff99, #ffffff3f)) !important;
 				}
 
 				.urlbar[focused] > & {
-					background-color: light-dark(#ffffff8c, #ffffff26) !important;
+					background-color: var(--nept-glass-field-focus, light-dark(#ffffff8c, #ffffff26)) !important;
 				}
 			}
 		}

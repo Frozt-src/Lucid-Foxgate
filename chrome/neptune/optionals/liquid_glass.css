@@ -1,21 +1,31 @@
-/* Neptune Liquid Glass
+/* Lucid Fox glass and lighting
  * Static frost and short state transitions for Firefox chrome.
  * No animated filters, JavaScript injection, or persistent GPU layers. */
 
 :root {
-	--nept-glass-tab: light-dark(
-		#ffffff34,
-		#ffffff0e
-	);
-	--nept-glass-tab-hover: light-dark(#ffffff22, #ffffff09);
-	--nept-glass-field: light-dark(#ffffff2e, #ffffff08);
-	--nept-glass-field-hover: light-dark(#ffffff3a, #ffffff0c);
-	--nept-glass-field-focus: light-dark(#ffffff46, #ffffff10);
-	--nept-glass-edge: light-dark(#ffffff4a, #ffffff16);
-	--nept-glass-shadow-color: light-dark(#17202b18, #00000020);
-	--nept-glass-ease: cubic-bezier(0.22, 1, 0.36, 1);
-	--nept-glass-fast: 120ms;
-	--nept-glass-medium: 150ms;
+	/* Tab fills already encode translucency, even over the New Tab wallpaper. */
+	--lucid-selected-opacity: 1;
+	--nept-glass-tab: light-dark(#ffffff75, #ffffff17);
+	--nept-glass-tab-hover: light-dark(#ffffff36, #ffffff0d);
+	--nept-glass-field: light-dark(#ffffff48, #ffffff0c);
+	--nept-glass-field-hover: light-dark(#ffffff67, #ffffff14);
+	--nept-glass-field-focus: light-dark(#ffffff88, #ffffff1c);
+
+	/* Upper light and a short contact shadow. Keep the frame tint underneath. */
+	--nept-glass-edge: light-dark(#ffffff99, #ffffff24);
+	--nept-glass-edge-soft: light-dark(#ffffff59, #ffffff14);
+	--nept-glass-shadow-color: light-dark(#17202b1a, #00000026);
+	--lucid-glass-rest: inset 0 1px var(--nept-glass-edge-soft),
+		inset 0 0 0 1px light-dark(#17202b0e, #ffffff08);
+	--lucid-glass-raised: inset 0 1px var(--nept-glass-edge),
+		0 1px 3px var(--nept-glass-shadow-color);
+	--lucid-glass-pressed: inset 0 1px 2px var(--nept-glass-shadow-color);
+	--lucid-glass-transition: background-color var(--lucid-motion-fast) var(--lucid-ease),
+		box-shadow var(--lucid-motion-normal) var(--lucid-ease);
+
+	&:-moz-window-inactive {
+		--lucid-glass-raised: inset 0 1px var(--nept-glass-edge-soft);
+	}
 
 	/* Feed Neptune's existing normal-state rules. */
 	--nept-tab-hover-background: var(--nept-glass-tab-hover);
@@ -33,13 +43,47 @@
 	--opt-tahoe-theme-toolbar-item-focused-background: var(--nept-glass-field-focus);
 }
 
-/* Address field: Tahoe retains its restrained depth shadow without extra sheen. */
 .urlbar > .urlbar-background {
 	background-image: none !important;
 }
 
-.urlbar:is([focused], [open]) > .urlbar-background {
-	background-image: none !important;
+@media (forced-colors: none) {
+	/* Both the transparent New Tab page and Tahoe paint the same field. */
+	#urlbar-container > .urlbar:not([open], [popover-open]) {
+		--lucid-field-shadow: var(--lucid-glass-rest);
+		--nept-urlbar-inner-shadow-A: var(--lucid-field-shadow);
+		--nept-urlbar-inner-shadow-B: var(--lucid-field-shadow);
+		--opt-tahoe-theme-urlbar-shadow: var(--lucid-field-shadow);
+
+		&:is(:hover, [focused]) {
+			--lucid-field-shadow: var(--lucid-glass-raised);
+		}
+	}
+
+	/* Keep the joint background stationary, including the first open frame. */
+	#urlbar-container > .urlbar[popover-open] {
+		--nept-secondary-background: light-dark(#fafafae6, #20242ce0);
+
+		> .urlbar-background {
+			transition: none !important;
+		}
+	}
+
+	/* Light the existing icon plate without moving the popup anchor or badge. */
+	:root:not([customizing], :-moz-window-inactive) #nav-bar .toolbarbutton-1:not([disabled], #lucid-extensions-nest *) {
+		> :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+			border-radius: var(--border-radius-circle) !important;
+			transition: var(--lucid-glass-transition);
+		}
+
+		&:hover > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+			box-shadow: inset 0 1px var(--nept-glass-edge) !important;
+		}
+
+		&:active:hover > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+			box-shadow: var(--lucid-glass-pressed) !important;
+		}
+	}
 }
 
 @media not -moz-pref("sidebar.verticalTabs") {
@@ -51,9 +95,7 @@
 	}
 
 	#tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab > .tab-stack > .tab-background {
-		transition:
-			background-color var(--nept-glass-fast) ease-out,
-			box-shadow var(--nept-glass-medium) var(--nept-glass-ease) !important;
+		transition: var(--lucid-glass-transition) !important;
 	}
 
 	:root[customizing] #tabbrowser-tabs[orient="horizontal"] .tab-background,
@@ -63,13 +105,11 @@
 		transform: none !important;
 	}
 
-	/* A quiet selected capsule: one fill, one edge, and one short shadow. */
-	#navigator-toolbox #TabsToolbar #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:is([selected], [visuallyselected]):not([usercontextid], tab-group .tabbrowser-tab) > .tab-stack > .tab-background {
+	/* Leave Firefox’s group, container and multiselection colors intact. */
+	#navigator-toolbox #TabsToolbar #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:is([selected], [visuallyselected]):not([multiselected], [dragtarget], [usercontextid], tab-group .tabbrowser-tab) > .tab-stack > .tab-background {
 		background-color: var(--nept-glass-tab) !important;
 		background-image: none !important;
-		box-shadow:
-			inset 0 1px 0 var(--nept-glass-edge),
-			0 1px 3px var(--nept-glass-shadow-color) !important;
+		box-shadow: var(--lucid-glass-raised) !important;
 	}
 
 	/* Neptune suppresses the default outline, so restore a keyboard cue. */
@@ -78,22 +118,9 @@
 		outline-offset: -2px !important;
 	}
 
-	:root:-moz-window-inactive #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:is([selected], [visuallyselected]):not([usercontextid], tab-group .tabbrowser-tab) > .tab-stack > .tab-background {
+	:root:-moz-window-inactive #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:is([selected], [visuallyselected]):not([multiselected], [dragtarget], [usercontextid], tab-group .tabbrowser-tab) > .tab-stack > .tab-background {
 		box-shadow: inset 0 1px 0 light-dark(#ffffff28, #ffffff10) !important;
 		transform: none;
-	}
-
-	/* The transparent-start-page option uses direct important colors. */
-	#navigator-toolbox:has(tab:not(tab-split-view-wrapper > tab)[image^="chrome://"][selected]:is([label="New Tab"], [label="New Private Tab"])) #urlbar-container > .urlbar:not([open]) > .urlbar-background {
-		background-color: var(--nept-glass-field) !important;
-	}
-
-	#navigator-toolbox:has(tab:not(tab-split-view-wrapper > tab)[image^="chrome://"][selected]:is([label="New Tab"], [label="New Private Tab"])) #urlbar-container > .urlbar:not([open]):hover > .urlbar-background {
-		background-color: var(--nept-glass-field-hover) !important;
-	}
-
-	#navigator-toolbox:has(tab:not(tab-split-view-wrapper > tab)[image^="chrome://"][selected]:is([label="New Tab"], [label="New Private Tab"])) #urlbar-container > .urlbar[focused]:not([open]) > .urlbar-background {
-		background-color: var(--nept-glass-field-focus) !important;
 	}
 }
 
@@ -108,9 +135,7 @@
 	}
 
 	#vertical-tabs #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab > .tab-stack > .tab-background {
-		transition:
-			background-color var(--nept-glass-fast) ease-out,
-			box-shadow var(--nept-glass-medium) var(--nept-glass-ease) !important;
+		transition: var(--lucid-glass-transition) !important;
 	}
 
 	:root[customizing] #vertical-tabs #tabbrowser-tabs[orient="vertical"] .tab-background,
@@ -120,12 +145,10 @@
 		transform: none !important;
 	}
 
-	/* Keep the highlight expensive and quiet: one edge and one short shadow. */
+	/* Expanded cards paint their own opaque outer surface. */
 	#vertical-tabs #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is([selected], [visuallyselected]):not([multiselected], [dragtarget], [usercontextid], tab-group .tabbrowser-tab) > .tab-stack > .tab-background {
 		background-image: none !important;
-		box-shadow:
-			inset 0 1px 0 var(--nept-glass-edge),
-			0 1px 3px var(--nept-glass-shadow-color) !important;
+		box-shadow: var(--lucid-glass-raised) !important;
 	}
 
 	#vertical-tabs #tabbrowser-tabs[orient="vertical"] > #pinned-tabs-container > .tabbrowser-tab:not([selected], [visuallyselected], [usercontextid], [muted], [soundplaying], [activemedia-blocked]):hover > .tab-stack > .tab-background {
@@ -138,7 +161,7 @@
 		outline-offset: -2px !important;
 	}
 
-	:root:-moz-window-inactive #vertical-tabs #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is([selected], [visuallyselected]):not([usercontextid], tab-group .tabbrowser-tab) > .tab-stack > .tab-background {
+	:root:-moz-window-inactive #vertical-tabs #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is([selected], [visuallyselected]):not([multiselected], [dragtarget], [usercontextid], tab-group .tabbrowser-tab) > .tab-stack > .tab-background {
 		box-shadow: inset 0 1px 0 light-dark(#ffffff28, #ffffff10) !important;
 		transform: none;
 	}
@@ -146,22 +169,23 @@
 
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
 	@keyframes nept-liquid-tab-select {
-		0% {
-			transform: scale(.94, .86);
-		}
-
-		62% {
-			transform: scale(1.012, 1.01);
-		}
-
-		100% {
-			transform: scale(1);
-		}
+		from { transform: scale(.98, .985); }
+		to { transform: none; }
 	}
 
-	/* The visible selected capsule carries the short surface-tension settle. */
+	/* The list enters once per opening. Keep both background clips in place. */
+	@keyframes lucid-results-enter {
+		from { opacity: .45; transform: translateY(-2px); }
+		to { opacity: 1; transform: none; }
+	}
+
+	#urlbar-container > .urlbar[popover-open] > .urlbarView:popover-open > .urlbarView-results {
+		animation: lucid-results-enter var(--lucid-motion-normal) var(--lucid-ease);
+	}
+
+	/* Let the background settle under a stationary favicon and label. */
 	:root:not([customizing], :-moz-window-inactive) #tabbrowser-tabs:is([orient="horizontal"], [orient="vertical"]):not([movingtab]) .tabbrowser-tab[fadein]:is([selected], [visuallyselected]):not([pinned], [multiselected], [usercontextid], [dragtarget], tab-group .tabbrowser-tab, tab-split-view-wrapper > .tabbrowser-tab) > .tab-stack > .tab-background {
-		animation: nept-liquid-tab-select 220ms var(--nept-glass-ease) both;
+		animation: nept-liquid-tab-select var(--lucid-motion-normal) var(--lucid-ease);
 		transform-origin: center;
 	}
 }

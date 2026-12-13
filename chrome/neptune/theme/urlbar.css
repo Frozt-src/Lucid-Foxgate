@@ -40,7 +40,9 @@
 
 		&:not(.urlbar[open] > &) {
 			box-shadow: var(--nept-urlbar-inner-shadow-A) !important;
-			transition: var(--ext-theme-background-transition), box-shadow 100ms cubic-bezier(0.17, 0.67, 0.83, 0.67);
+			transition:
+				background-color var(--lucid-motion-fast) var(--lucid-ease),
+				box-shadow var(--lucid-motion-normal) var(--lucid-ease);
 		}
 
 		.urlbar:hover > & {

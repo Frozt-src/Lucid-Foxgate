@@ -1,4 +1,10 @@
 :root {
+	/* Shared by the normal browser chrome and independently optional surfaces. */
+	--lucid-motion-fast: 120ms;
+	--lucid-motion-normal: 180ms;
+	--lucid-motion-expand: 240ms;
+	--lucid-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
 	/* Nept Variable */
 	--nept-browser-toolbox-padding: 10px;	/*This value will affect the height of the toolbar.*/
 	--shadow-inner-glow: inset -0.35px 0.65px 0.45px;

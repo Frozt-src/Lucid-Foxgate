@@ -1,14 +1,15 @@
 /* Lucid vertical cards: native tabs, compact depth at rest, a full list on entry.
  * Groups and split views retain their native layout. No JavaScript loader.
  */
-@supports (transition-timing-function: var(--nept-glass-ease)) {
+@supports (transition-timing-function: var(--lucid-ease)) {
 	@media (prefers-reduced-motion: no-preference) and (not (forced-colors)) {
 		:root:not([customizing]) #vertical-tabs #tabbrowser-tabs[orient="vertical"][expanded]:not(:has(#tabbrowser-arrowscrollbox > :is(tab-group, tab-split-view-wrapper))) {
 			/* Match Firefox's normal-density 32px surface, plus Lucid row padding. */
 			--nept-card-face-height: 32px;
 			--nept-card-height: calc(var(--nept-card-face-height) + 2 * var(--space-xsmall));
 			--nept-card-step: max(24px, calc(var(--nept-card-face-height) - 8px));
-			--nept-card-duration: 280ms;
+			--nept-card-duration: var(--lucid-motion-expand);
+			--nept-card-shadow: 0 1px 3px #0000003d, 0 3px 8px #00000024;
 			--nept-card-surface: #20262d;
 			--nept-card-surface-hover: #29323d;
 			--nept-card-surface-selected: #323e4b;
@@ -40,7 +41,7 @@
 				margin-block-end: var(--space-small) !important;
 				position: relative;
 				z-index: 1;
-				transition: margin-block-end var(--nept-card-duration) var(--nept-glass-ease) !important;
+				transition: margin-block-end var(--nept-card-duration) var(--lucid-ease) !important;
 
 				&:nth-child(1 of .tabbrowser-tab:not([hidden])) { --nept-card-depth: 0; }
 				&:nth-child(2 of .tabbrowser-tab:not([hidden])) { --nept-card-depth: 1; }
@@ -51,7 +52,11 @@
 					/* Keep the transformed front card outside its compact row. */
 					overflow: visible !important;
 					transform-origin: center top;
-					transition: transform var(--nept-card-duration) var(--nept-glass-ease), opacity 160ms ease-out;
+					transition:
+						transform var(--nept-card-duration) var(--lucid-ease),
+						opacity var(--lucid-motion-normal) var(--lucid-ease),
+						background-color var(--lucid-motion-fast) var(--lucid-ease),
+						box-shadow var(--lucid-motion-normal) var(--lucid-ease);
 				}
 
 				> .tab-stack > :is(.tab-background, .tab-content) {
@@ -157,7 +162,7 @@
 				&:not([usercontextid], [multiselected], [dragtarget], :has(.tab-background[dragover-groupTarget])) {
 					> .tab-stack {
 						background-color: var(--nept-card-surface) !important;
-						box-shadow: 0 1px 3px #0000003d, 0 3px 8px #00000024 !important;
+						box-shadow: var(--nept-card-shadow) !important;
 					}
 
 					&:hover > .tab-stack {
@@ -166,6 +171,7 @@
 
 					&:is([selected], [visuallyselected]) > .tab-stack {
 						background-color: var(--nept-card-surface-selected) !important;
+						box-shadow: inset 0 1px var(--nept-glass-edge, #ffffff24), var(--nept-card-shadow) !important;
 					}
 
 					> .tab-stack > .tab-background:not([multiselected]) {
