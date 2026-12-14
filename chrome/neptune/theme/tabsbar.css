@@ -520,17 +520,22 @@
 		--lucid-group-ink: light-dark(white, #10151e);
 		--lucid-group-rim: light-dark(#ffffffb3, #0c12288c);
 		--lucid-group-edge: color-mix(in srgb, var(--lucid-group-accent) 25%, transparent);
-		--lucid-group-band: color-mix(in srgb, var(--lucid-group-accent) 12%, light-dark(#ffffff42, #080c1840));
-		--lucid-group-selected: color-mix(in srgb, var(--lucid-group-accent) 9%, light-dark(#ffffffeb, #24334bd9));
+		--lucid-group-band: light-dark(#17202b12, #090e1c38);
+		--lucid-group-selected: var(--nept-glass-tab, var(--nept-tab-selected-background));
 
 		@media (prefers-reduced-transparency: reduce) {
-			--lucid-group-band: color-mix(in srgb, var(--lucid-group-accent) 14%, light-dark(#f4f6fa, #151a25));
-			--lucid-group-selected: light-dark(white, #29394f);
+			--lucid-group-band: light-dark(#e1e4e9, #191e29);
+			--lucid-group-selected: light-dark(white, #343b49);
 		}
 
 		/* Bridge the gap between siblings without changing the scrollable
 		 * layout or the hit targets. The label must paint above the band. */
 		#tabbrowser-tabs:not([movingtab]) &:not([collapsed], :has(> :is(tab-split-view-wrapper, .tabbrowser-tab[multiselected]))) {
+			/* Allow for device-pixel rounding where the two halves meet. */
+			> .tabbrowser-tab {
+				overflow-clip-margin: calc(var(--tab-margin-overflow-clip) + 1px) !important;
+			}
+
 			> :is(.tab-group-label-container, .tabbrowser-tab)::before {
 				content: "";
 				pointer-events: none;
@@ -538,7 +543,7 @@
 				inset-block: 0;
 				inset-inline: calc(var(--tab-margin-block) / -2);
 				background-color: var(--lucid-group-band);
-				box-shadow: inset 0 1px var(--lucid-group-edge), inset 0 -1px var(--lucid-group-edge);
+				box-shadow: inset 0 1px var(--nept-glass-shadow-color, #0001), inset 0 -1px var(--nept-glass-edge-soft, #fff2);
 			}
 
 			> .tab-group-label-container::before {
@@ -654,9 +659,7 @@
 				background-color: var(--lucid-group-selected) !important;
 
 				@media (forced-colors: none) and (prefers-contrast: no-preference) {
-					box-shadow:
-						inset 0 1px light-dark(white, #ffffff38),
-						0 0 0 1px var(--lucid-group-edge), 0 1px 3px #0002 !important;
+					box-shadow: var(--lucid-glass-raised, inset 0 1px #fff3, 0 1px 3px #0002) !important;
 				}
 			}
 
@@ -725,9 +728,13 @@
 					background-color: color-mix(in oklab, light-dark(var(--tab-group-color), var(--tab-group-color-invert)) 8%, transparent) !important;
 				}
 
-				#tabbrowser-arrowscrollbox[orient="horizontal"] .tabbrowser-tab:hover & {
-					background-color: color-mix(in oklab, light-dark(var(--tab-group-color), var(--tab-group-color-invert)) 10%, transparent) !important;
-					box-shadow: 0 0 0 var(--tab-group-label-highlight-thickness) color-mix(in oklab, light-dark(var(--tab-group-color), var(--tab-group-color-pale)) 2%, transparent) !important;
+				#tabbrowser-arrowscrollbox[orient="horizontal"] .tabbrowser-tab & {
+					background-color: transparent !important;
+
+					.tabbrowser-tab:hover & {
+						background-color: var(--nept-tab-hover-background) !important;
+						box-shadow: var(--lucid-glass-hover, none) !important;
+					}
 				}
 			}
 
