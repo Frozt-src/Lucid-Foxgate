@@ -40,6 +40,15 @@ The active optional modules are declared near the top of `chrome/userChrome.css`
 
 ## Changelog
 
+### Glass, motion, and tab groups for Firefox 162.0 — 2026-12-13
+
+- Horizontal tab groups now share a neutral glass background. The label keeps its group color, and unnamed groups use a stacked-tab icon that changes when you collapse them. The selected tab uses the same lighting as an ungrouped tab.
+- Group labels and hidden-tab counts stay legible as Adaptive Tab Bar Colour switches between light and dark frames. The extension remains optional.
+- Tabs, toolbar buttons, the address field, and the optional Extensions rail now use consistent motion timing. Vertical cards expand in 240 ms. Softer highlights distinguish selected, hovered, and pressed controls.
+- The address stays centered as page actions appear. Suggestions open against the field, and horizontal tabs retain the 8 px gap below it.
+- Firefox’s “Open previous tabs?” tip appears as a glass pill below the horizontal tabs when it is the only notification. Its restore and dismiss controls still work as usual.
+- Keyboard focus appears immediately. Reduced motion, reduced transparency, and high-contrast modes have dedicated styles.
+
 ### Firefox 162.0 — 2026-12-11
 
 - Aligned the glass address field and its suggestions at normal and compact density and in narrow windows. All three layouts measured zero gap and zero side offset in Firefox 162.0. The horizontal tabs keep their 8 px spacing below the address bar.
